@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oráculo Ancestral</title>
+    <style>
+        /* PALETA DE COLORES: CREMA, BEIGE Y DORADO ELEGANTE */
+        body {
+            background-color: #fcfaf2; /* Fondo Crema Suave */
+            color: #4a4238; /* Texto Beige Tostado Oscuro */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #c5a059; /* Dorado */
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-shadow: 1px 1px 2px rgba(197, 160, 89, 0.1);
+        }
+
+        .subtitulo {
+            color: #9c8e7d; /* Beige Medio */
+            margin-bottom: 30px;
+            font-size: 0.85rem;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* CONTENEDOR DE LA CARTA */
+        .contenedor-oraculo {
+            perspective: 1000px;
+            width: 320px;
+            height: 510px;
+            margin-bottom: 30px;
+        }
+
+        .carta {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .carta.volteada {
+            transform: rotateY(180deg);
+        }
+
+        /* CARAS DE LA CARTA */
+        .cara {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(197, 160, 89, 0.15);
+            border: 2px solid #c5a059; /* Borde Dorado Principal */
+            background-color: #ffffff; /* Fondo Blanco Puro */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 25px;
+            text-align: center;
+        }
+
+        /* MARCO INTERNO ELEGANTE (Doble línea dorada fina) */
+        .cara::after {
+            content: '';
+            position: absolute;
+            top: 8px; left: 8px; right: 8px; bottom: 8px;
+            border: 1px solid #dfcfb2;
+            border-radius: 14px;
+            pointer-events: none;
+        }
+
+        /* REVERSO DE LA CARTA (Boca abajo) */
+        .reverso {
+            background-color: #ffffff;
+        }
+
+        .reverso .patron-decorativo {
+            border: 1px dashed #c5a059;
+            width: 80%;
+            height: 85%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        .reverso .simbolo {
+            font-size: 3rem;
+            color: #c5a059;
+            animation: flotar 3.5s ease-in-out infinite;
+        }
+
+        .reverso .texto-revelar {
+            font-size: 0.7rem;
+            margin-top: 25px;
+            color: #b5a48c;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* FRENTE DE LA CARTA (Revelada) */
+        .frente {
+            transform: rotateY(180deg);
+            justify-content: space-between;
+            background: linear-gradient(180deg, #ffffff 0%, #fffdf9 100%);
+        }
+
+        .titulo-carta {
+            color: #c5a059;
+            font-size: 1.25rem;
+            margin-top: 5px;
+            margin-bottom: 0;
+            letter-spacing: 3px;
+            font-weight: 400;
+            border-bottom: 1px solid #f0e6d2;
+            padding-bottom: 10px;
+            width: 85%;
+            z-index: 2;
+        }
+
+        .mensaje-carta {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #5c5346;
+            margin: 15px 0;
+            z-index: 2;
+        }
+
+        /* RECUADRO DEL MANTRA */
+        .mantra-carta {
+            font-size: 0.82rem;
+            font-style: italic;
+            color: #8f743f;
+            background-color: #faf6ed;
+            border: 1px solid #eaddca;
+            padding: 12px;
+            border-radius: 10px;
+            width: 90%;
+            box-sizing: border-box;
+            z-index: 2;
+            line-height: 1.4;
+        }
+
+        /* BOTÓN DE TIRADA */
+        .btn-tirar {
+            background-color: #c5a059;
+            color: #ffffff;
+            border: none;
+            padding: 14px 40px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(197, 160, 89, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-tirar:hover {
+            background-color: #dbae5e;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 25px rgba(197, 160, 89, 0.4);
+        }
+
+        /* ANIMACIÓN FLOTANTE */
+        @keyframes flotar {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ORÁCULO ANCESTRAL</h1>
+    <p class="subtitulo">Sintoniza con la energía universal</p>
+
+    <div class="contenedor-oraculo">
+        <div class="carta" id="cartaElemento" onclick="manejarClickCarta()">
+            <div class="cara reverso">
+                <div class="patron-decorativo">
+                    <div class="simbolo">🔸☀️🔸</div>
+                    <p class="texto-revelar">TOCAR PARA REVELAR</p>
+                </div>
+            </div>
+            <div class="cara frente">
+                <h2 class="titulo-carta" id="txtTitulo">--</h2>
+                <p class="mensaje-carta" id="txtMensaje">Selecciona una carta para recibir tu guía hoy.</p>
+                <div class="mantra-carta" id="txtMantra">Mantra del día</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-tirar" onclick="nuevaTirada()">NUEVA TIRADA</button>
+
+    <script>
+        const mazo = [
+            // --- BLOQUE 1: LEYES DE LA NATURALEZA Y EVOLUCIÓN (1-25) ---
+            { titulo: "LA CRISÁLIDA", mensaje: "Toda metamorfosis requiere un periodo de confinamiento y oscuridad. La disolución de la antigua forma no es una destrucción, sino el paso biológico necesario antes de desplegar las alas.", mantra: "Mantra: 'Confío en los procesos ocultos del crecimiento'." },
+            { titulo: "EL SOL DE INVIERNO", mensaje: "La naturaleza enseña que el descanso no es tiempo perdido. La aparente falta de movimiento en la superficie protege la vida latente que se gesta profundamente en las raíces de la tierra.", mantra: "Mantra: 'Acepto la quietud como una fuerza renovadora'." },
+            { titulo: "EL CAOS FÉRTIL", mensaje: "De la desorganización cósmica nacen las estrellas. El derrumbe de estructuras obsoletas abre el espacio requerido para que se manifiesten nuevas leyes cósmicas y ordenamientos.", mantra: "Mantra: 'Encuentro orden y propósito detrás de todo cambio'." },
+            { titulo: "EL ALQUIMISTA", mensaje: "La materia prima del dolor puede ser transmutada en sabiduría mediante la observación consciente. La experiencia pesada se convierte en el oro de la madurez espiritual.", mantra: "Mantra: 'Tengo el poder de transformar el plomo en luz'." },
+            { titulo: "LA SEMILLA", mensaje: "Para germinar, una semilla debe romperse por completo desde su centro. La presión del entorno no busca destruirla, sino activar el código de vida que reside en su interior.", mantra: "Mantra: 'Sé que la presión precede al florecimiento'." },
+            { titulo: "EL GRAN ÁRBOL", mensaje: "La altura de la copa siempre es proporcional a la profundidad de las raíces. Para sostener grandes visiones e ideas, es indispensable fortalecer la base sutil y el arraigo terrenal.", mantra: "Mantra: 'Fortalezco mis bases para elevar mi destino'." },
+            { titulo: "LA CORRIENTE", mensaje: "El agua gasta la roca no por su fuerza bruta, sino por su constancia y capacidad de adaptación. Resistirse al flujo consume energía; fluir con los acontecimientos revela el camino libre.", mantra: "Mantra: 'Dejo de luchar y fluyo con la corriente de la vida'." },
+            { titulo: "EL ESPACIO VACÍO", mensaje: "Una vasija es útil por el espacio vacío que tiene en su interior. La ausencia de eventos o respuestas crea el receptáculo necesario para albergar las nuevas comprensiones del ser.", mantra: "Mantra: 'Honro el vacío como el origen de la creación'." },
+            { titulo: "LA LUNA MENGUANTE", mensaje: "Hay un tiempo sagrado para acumular y un tiempo sagrado para menguar. El despojo voluntario de lo superfluo aligera el equipaje y purifica la esencia antes del próximo ciclo.", mantra: "Mantra: 'Suelto lo innecesario con gratitud y ligereza'." },
+            { titulo: "EL LABERINTO", mensaje: "El camino hacia el centro del ser rara vez es una línea recta. Las idas y venidas, los rodeos y las aparentes demoras forman parte del mapa sagrado de la integración humana.", mantra: "Mantra: 'Disfruto del sendero sin obsesionarme con el destino'." },
+            { titulo: "LA MERECE", mensaje: "La abundancia es una frecuencia de sintonía con la naturaleza, no un trofeo que deba ser conquistado. La creación no funciona bajo la escasez, sino bajo el principio de dar y recibir.", mantra: "Mantra: 'Me alineo con el flujo incesante de la abundancia'." },
+            { titulo: "EL ESPEJO SAGRADO", mensaje: "El mundo exterior opera como un espejo de la psique. Los aspectos del entorno que generan mayor fricción señalan las zonas internas que demandan luz, reconocimiento y reconciliación.", mantra: "Mantra: 'Uso cada reflejo externo para mi propia evolución'." },
+            { titulo: "LA ESPIRAL", mensaje: "La evolución no se mueve en círculos cerrados, sino en espirales ascendentes. Se puede volver a pasar por el mismo lugar, pero siempre desde una perspectiva superior y más sabia.", mantra: "Mantra: 'Reconozco mi avance en cada vuelta del camino'." },
+            { titulo: "EL FUEGO INTERNO", mensaje: "La pasión y el entusiasmo son el combustible del espíritu. Mantener encendido el fuego requiere alimentar la mente con visiones elevadas y purificar las intenciones cotidianas.", mantra: "Mantra: 'Custodio mi energía y avivo mi propósito sagrado'." },
+            { titulo: "EL ANCLA", mensaje: "En medio de las tormentas emocionales, la mente necesita un punto de retorno estable. La respiración consciente actúa como el ancla que devuelve la atención al único espacio real: el presente.", mantra: "Mantra: 'Respiro hondo y regreso a mi centro indestructible'." },
+            { titulo: "LA RED CÓSMICA", mensaje: "Nada ocurre de forma aislada en el tejido de la realidad. Las sincronicidades y las coincidencias aparentes son los hilos invisibles de un orden inteligente que opera tras bambalinas.", mantra: "Mantra: 'Presto atención a las señales perfectas del universo'." },
+            { titulo: "EL VELO", mensaje: "La confusión ocurre cuando la atención se posa únicamente en las apariencias superficiales. Retirar el velo de la ilusión exige mirar los eventos desde la neutralidad del alma.", mantra: "Mantra: 'Miro más allá de las apariencias y encuentro la verdad'." },
+            { titulo: "LA COSECHA", mensaje: "Cada fruto responde a una siembra previa de intenciones y acciones. El tiempo entre la semilla y la cosecha requiere paciencia y fe en el orden natural del tiempo cósmico.", mantra: "Mantra: 'Cosecho con alegría los frutos de mis siembras sanas'." },
+            { titulo: "EL ECO", mensaje: "La vida responde a la vibración emitida, no a las exigencias formuladas desde la carencia. Modificar la calidad del eco exterior requiere cambiar la nota interna que se emite.", mantra: "Mantra: 'Emito vibraciones de paz, amor y estabilidad'." },
+            { titulo: "LA ARMONÍA", mensaje: "El equilibrio no es una postura estática, sino una danza de reajustes constantes entre dar y recibir, hablar y callar, actuar y descansar. La rigidez rompe; la flexibilidad sostiene.", mantra: "Mantra: 'Me adapto con gracia a los ritmos cambiantes'." },
+            { titulo: "EL OBSERVADOR", mensaje: "Para comprender la dinámica de una tormenta, es necesario mirarla desde la costa. Tomar distancia de las narrativas mentales permite observar las emociones sin identificarse con ellas.", mantra: "Mantra: 'Soy la consciencia serena que observa el oleaje'." },
+            { titulo: "LA INTEGRIDAD", mensaje: "La paz mental es el resultado directo de la coherencia: cuando las intenciones ocultas, las palabras expresadas y las acciones públicas caminan en una misma dirección unificada.", mantra: "Mantra: 'Vivo en perfecta unión con mis valores más altos'." },
+            { titulo: "EL SILENCIO", mensaje: "En el ruido del mundo es difícil escuchar los dictados de la intuición. El silencio no es la ausencia de sonido, sino la presencia de una atención clara y despierta.", mantra: "Mantra: 'En la quietud de mi mente habitan las respuestas'." },
+            { titulo: "LA LUZ VIOLETA", mensaje: "La purificación de la energía personal requiere una limpieza periódica. Soltar los viejos agravios y las memorias estancadas aligera el campo sutil para recibir nuevas frecuencias.", mantra: "Mantra: 'Limpio mi campo energético de toda carga pesada'." },
+            { titulo: "EL PORTAL", mensaje: "Las transiciones importantes suelen presentarse vestidas de incertidumbre. Cruzar el umbral hacia una nueva etapa de vida exige soltar las seguridades de la orilla anterior.", mantra: "Mantra: 'Avanzo hacia lo nuevo con confianza absoluto'." },
+
+            // --- BLOQUE 2: RELACIONES Y DINÁMICAS ENERGÉTICAS (26-50) ---
+            { titulo: "LOS LÍMITES", mensaje: "En el orden del cosmos, cada astro mantiene una distancia sagrada para no colisionar. Delimitar el espacio energético propio es un acto de respeto hacia uno mismo y hacia los demás.", mantra: "Mantra: 'Establezco fronteras claras que protegen mi paz'." },
+            { titulo: "EL ESPEJO AJENO", mensaje: "Aquello que genera una reacción desproporcionada en los vínculos señala una herida no resuelta en la propia psique. El prójimo actúa como el revelador de lo oculto.", mantra: "Mantra: 'Sano en mi interior lo que me incomoda del afuera'." },
+            { titulo: "EL CORDÓN", mensaje: "Los lazos energéticos basados en la necesidad o el control drenan la fuerza vital. El verdadero encuentro se produce desde la libertad de dos seres completos que eligen compartir.", mantra: "Mantra: 'Me vinculo desde la plenitud, no desde el vacío'." },
+            { titulo: "LA HERENCIA", mensaje: "Cada linaje transporta pautas de comportamiento e historias no concluidas. Reconocer los patrones repetitivos permite bendecir la experiencia ancestral sin necesidad de replicarla.", mantra: "Mantra: 'Honro mis raíces y elijo caminar mi propia ruta'." },
+            { titulo: "EL PERDÓN", mensaje: "Sostener el rencor es como retener una brasa ardiente con la intención de arrojársela a otro; quien se quema es uno mismo. Perdonar es liberar el pecho del peso del pasado.", mantra: "Mantra: 'Suelto las cargas del ayer y reclamo mi libertad'." },
+            { titulo: "LA PROYECCIÓN", mensaje: "A menudo se construyen idealizaciones sobre las personas para evitar ver la realidad burda. Desmantelar las expectativas fantasiosas es el primer paso para amar lo real.", mantra: "Mantra: 'Miro a los demás con ojos limpios de ilusiones'." },
+            { titulo: "LA RECIPROCIDAD", mensaje: "Las leyes del intercambio justo sostienen la ecología del universo. Un vínculo saludable respira a través de una balanza equilibrada entre lo que se ofrece y lo que se recibe.", mantra: "Mantra: 'Merezco y cultivo relaciones de mutuo intercambio'." },
+            { titulo: "LA VOZ EXPRESA", mensaje: "La energía estancada por palabras no dichas genera bloqueos en el centro de la expresión. Manifestar la verdad con templanza disuelve los nudos emocionales del cuerpo.", mantra: "Mantra: 'Comunico mi sentir con absoluta claridad y respeto'." },
+            { titulo: "EL NIÑO SAGRADO", mensaje: "Debajo de las conductas defensivas del adulto se encuentra la memoria de las vulnerabilidades de la infancia. Atender ese núcleo sensible devuelve la inocencia y el juego.", mantra: "Mantra: 'Protejo mi sensibilidad y abrazo mi espacio tierno'." },
+            { titulo: "LA COMPASIÓN", mensaje: "Cada ser humano actúa según el nivel de consciencia y las herramientas que posee en su momento. Comprender esta limitación reduce el juicio y apaga la ira innecesaria.", mantra: "Mantra: 'Irradio comprensión hacia las batallas ajenas'." },
+            { titulo: "ALMAS AFINES", mensaje: "Existen encuentros que resuenan de inmediato debido a una sintonía en la frecuencia del propósito. Estas uniones actúan como catalizadores del despertar espiritual.", mantra: "Mantra: 'Atraigo personas alineadas con mi mayor bien'." },
+            { titulo: "LA REDIRECCIÓN", mensaje: "Cuando un vínculo o espacio se cierra abruptamente, la sabiduría universal está operando una separación necesaria para preservar el rumbo de la evolución individual.", mantra: "Mantra: 'Acepto los alejamientos como protecciones del destino'." },
+            { titulo: "LA SOBERANÍA", mensaje: "Buscar la validación constante en la mirada del prójimo entrega el poder personal al afuera. La única aprobación requerida es la de la propia consciencia recta.", mantra: "Mantra: 'Mi valor es intrínseco y no depende del juicio externo'." },
+            { titulo: "EL DESAPEGO VÍNCULAR", mensaje: "Sostener estructuras afectivas obsoletas por temor al vacío impide el nacimiento de nuevas afinidades. Dejar ir con amor permite el movimiento de la vida.", mantra: "Mantra: 'Libero lo que ya cumplió su ciclo en mi historia'." },
+            { titulo: "LA PAZ ANTES", mensaje: "Tener la razón es un triunfo del ego; conservar la calma es una victoria del espíritu. En las fricciones cotidianas, elegir la paz mental es siempre la decisión más sabia.", mantra: "Mantra: 'Prefiero la serenidad interna por sobre el orgullo'." },
+            { titulo: "EL ENTORNO", mensaje: "Los ambientes y las conversaciones cotidianas impregnan el campo áurico. Seleccionar con consciencia los estímulos externos protege la claridad y la vibración sutil.", mantra: "Mantra: 'Custodio mis entornos para mantener mi mente limpia'." },
+            { titulo: "LA LIBERACIÓN FILIAL", mensaje: "Los progenitores son los canales biológicos de la vida, no los dueños del destino de la descendencia. Desprenderse de sus mandatos es un paso hacia la madurez.", mantra: "Mantra: 'Tomo el regalo de la vida y forjo mi propio destino'." },
+            { titulo: "EL RESPETO AL RITMO", mensaje: "Cada persona transita una línea de tiempo evolutiva única. Intentar forzar despertares o cambios en el prójimo interrumpe el aprendizaje orgánico de su alma.", mantra: "Mantra: 'Honro y respeto el ritmo de aprendizaje de cada ser'." },
+            { titulo: "EL REFUJIO INTERNO", mensaje: "Ningún amor externo puede rellenar el vacío del desamor propio. El reencuentro con la estabilidad comienza cuando uno se convierte en su propio aliado incondicional.", mantra: "Mantra: 'Soy mi propio hogar, mi refugio y mi centro'." },
+            { titulo: "LA CORRIENTE DE AMOR", mensaje: "Emitir pensamientos de buena voluntad hacia quienes han generado agravios corta el karma de ida y vuelta. La benevolencia es un escudo protector de alta frecuencia.", mantra: "Mantra: 'Bendigo el camino de todos los seres y me libero'." },
+            { titulo: "LA ESCUCHA SANTA", mensaje: "Oír con el corazón implica acallar el diálogo interno que juzga o prepara una defensa. La verdadera comunicación nace de una presencia atenta, vacía de ego.", mantra: "Mantra: 'Escucho con paciencia y comprendo desde la calma'." },
+            { titulo: "EL AISLAMIENTO SAGRADO", mensaje: "Tomar distancia periódica de los círculos sociales no es un rechazo al mundo, sino un retiro necesario para consolidar la energía individual y escuchar la propia voz.", mantra: "Mantra: 'Disfruto de mi propia compañía para renovar mi luz'." },
+            { titulo: "LA AUTO-RECONCILIACIÓN", mensaje: "Los errores del pasado dentro de las relaciones fueron cometidos bajo un nivel menor de comprensión. Castigarse eternamente estanca la energía; perdonarse la moviliza.", mantra: "Mantra: 'Me perdono por lo que no sabía cómo manejar ayer'." },
+            { titulo: "LA ARMADURA", mensaje: "Las defensas excesivas construidas para evitar el dolor terminan bloqueando la entrada de la alegría. La vulnerabilidad inteligente es un rasgo de los espíritus fuertes.", mantra: "Mantra: 'Es seguro ablandar mi pecho y recibir la belleza'." },
+            { titulo: "LA RECIPROCIDAD LIMPIA", mensaje: "Un intercambio sano no genera deudas ni culpa. El verdadero dar es fluido y alegre, y el verdadero recibir se realiza con gratitud y con el pecho abierto.", mantra: "Mantra: 'Doy con desapego y recibo con el corazón abierto'." },
+
+            // --- BLOQUE 3: SOBERANÍA, PODER PERSONAL Y ENFOQUE (51-75) ---
+            { titulo: "EL REY EN SU TRONO", mensaje: "La soberanía personal consiste en hacerse cargo absoluto de las reacciones emocionales propias. Nadie tiene el poder de desestabilizar a quien domina su reino mental.", mantra: "Mantra: 'Gobierno mis emociones con templanza y claridad'." },
+            { titulo: "LA FUERZA INMENSURABLE", mensaje: "El poder real no se ejerce mediante la fuerza física o el control autoritario, sino a través de una presencia inquebrantable que permanece firme en su verdad central.", mantra: "Mantra: 'Reconozco mi fortaleza interna y actúo desde ella'." },
+            { titulo: "LA MENTE SEMILLA", mensaje: "Los pensamientos sostenidos con emoción actúan como semillas magnéticas en el tejido de la realidad. Seleccionar con rigor qué historias se nutren determina la experiencia futura.", mantra: "Mantra: 'Siembro intenciones de claridad, éxito y armonía'." },
+            { titulo: "EL CORAJE SILENCIOSO", mensaje: "El valor no siempre ruge en las batallas; a veces es la voz tranquila al final del día que dice: mañana volveré a intentarlo. La persistencia vence al obstáculo.", mantra: "Mantra: 'Camino con determinación por encima de los temores'." },
+            { titulo: "EL DECRETO RECTO", mensaje: "La palabra es una herramienta de co-creación cósmica. Utilizarla para describir la carencia expande la escasez; usarla para afirmar la verdad atrae la plenitud.", mantra: "Mantra: 'Mis palabras construyen puentes de luz y abundancia'." },
+            { titulo: "EL FOCO AGUDO", mensaje: "La energía se expande allí donde se deposita la atención. Retirar la mirada del conflicto y concentrarla en el propósito sagrado desactiva el poder de los problemas.", mantra: "Mantra: 'Dirijo mi atención hacia aquello que me eleva'." },
+            { titulo: "LA INTITUICIÓN CERTERA", mensaje: "La mente analiza las partes, pero el espíritu capta la totalidad al instante. Esa certeza silenciosa que no necesita explicaciones lógicas es la brújula del alma.", mantra: "Mantra: 'Confío en la sabiduría instantánea de mi intuición'." },
+            { titulo: "EL BANQUETE", mensaje: "Conformarse con migajas emocionales o intelectuales es un síntoma de desalineación con el valor propio. El universo dispone de una mesa abundante para quienes se saben dignos.", mantra: "Mantra: 'Acepto únicamente aquello que honra mi existencia'." },
+            { titulo: "LA AUTO-MEDICINA", mensaje: "El cuerpo y la psique poseen mecanismos innatos de autoregulación y sanación. Activar esa medicina exige detener el ruido externo y escuchar las necesidades del organismo.", mantra: "Mantra: 'Poseo en mi interior la fuente de mi propia salud'." },
+            { titulo: "LA ACCIÓN ENFOCADA", mensaje: "La planificación sin ejecución es solo una fantasía estéril. El momentum energético se genera dando el primer paso concreto, por pequeño que sea, en el plano físico.", mantra: "Mantra: 'Traduzco mis visiones en acciones firmes y reales'." },
+            { titulo: "LA TRANSMUTACIÓN de la IRA", mensaje: "La indignación estancada corroe los centros energéticos. Dirigida con consciencia, esa fuerza volcánica puede usarse como el impulso motriz definitivo para romper el estancamiento.", mantra: "Mantra: 'Utilizo toda mi potencia interna para avanzar en paz'." },
+            { titulo: "LA VISIBILIDAD", mensaje: "Ocultar las capacidades propias por temor a la crítica o al rechazo es privar al tejido de la vida de un matiz necesario. Brillar con naturalidad inspira al entorno.", mantra: "Mantra: 'Muestro mis dones con dignidad y humildad'." },
+            { titulo: "EL CUSTODIO", mensaje: "El guardián del portal interno debe ser implacable con las dudas infundadas que paralizan el avance. El miedo es una distracción mental, la esencia es inmutable.", mantra: "Mantra: 'Disuelvo las illusions de incapacidad y avanzo'." },
+            { titulo: "EL LIENZO EN BLANCO", mensaje: "Los condicionamientos del pasado no dictan las líneas de tiempo del porvenir. Cada amanecer ofrece un lienzo energético limpio para reescribir la narrativa de la existencia.", mantra: "Mantra: 'Soy el autor libre de mi momento presente'." },
+            { titulo: "LA INTENCIÓN MAGNÉTICA", mensaje: "Una intención pura, desprovista de la desesperación por el resultado, actúa como un imán potente en el campo sutil. El desapego acelera la manifestación.", mantra: "Mantra: 'Lanzo mi intención al cosmos y confío en su orden'." },
+            { titulo: "EL ESCUDO DE LUZ", mensaje: "La vibración más alta siempre domina sobre las frecuencias bajas. Mantener un estado de gratitud y paz interior constituye el escudo psíquico más impenetrable.", mantra: "Mantra: 'Mi alta vibración me mantiene a salvo de todo caos'." },
+            { titulo: "LA COLUMNA DE PIEDRA", mensaje: "Frente a las opiniones volátiles del mundo, el ser debe erigirse como una columna firme. La estabilidad interna no se tambalea ante el elogio ni ante la crítica.", mantra: "Mantra: 'Permanezco inmutable en mi eje y en mi verdad'." },
+            { titulo: "EL TRABAJO INTERNO", mensaje: "La transformación externa es una consecuencia directa del ordenamiento interno. Dedicar tiempo a ordenar la mente y las emociones es la inversión más productiva.", mantra: "Mantra: 'Estabilizo mi mundo interno y el afuera se acomoda'." },
+            { titulo: "LA VICTORIA INTEGRAL", mensaje: "El verdadero éxito consiste en conquistar la maestría sobre las propias debilidades, no sobre el prójimo. Triunfar es haber mantenido la paz en medio del conflicto.", mantra: "Mantra: 'Celebro mi capacidad de conservar la templanza'." },
+            { titulo: "EL FARO", mensaje: "Los seres que han atravesado grandes oscuridades y han salido fortalecidos se convierten en faros involuntarios para la navegación de otros. La propia vivencia es la guía.", mantra: "Mantra: 'Comparto mi claridad a través de mi propio caminar'." },
+            { titulo: "LA FRONTERA SAGRADA", mensaje: "Permitir que el desorden ajeno invada el santuario mental propio es una falta de discernimiento. Se puede ser compasivo manteniendo las distancias energéticas necesarias.", mantra: "Mantra: 'Amo al mundo pero protejo la paz de mi templo'." },
+            { titulo: "LA AUTOSUFICIENCIA", mensaje: "La verdadera libertad comienza cuando las necesidades emocionales y materiales básicas se gestionan con madurez individual, eliminando las demandas infantiles al entorno.", mantra: "Mantra: 'Me sostengo con entereza y confío en mis capacidades'." },
+            { titulo: "EL IMPULSO INICIAL", mensaje: "Las condiciones ideales para iniciar un proyecto no existen en el futuro; se crean sobre la marcha. El compromiso con la acción abre los caminos bloqueados.", mantra: "Mantra: 'Comienzo aquí y ahora con lo que tengo a disposición'." },
+            { titulo: "EL VALOR INHERENTE", mensaje: "La valía de un alma es un hecho absoluto y cósmico; no aumenta por los aplausos ni disminuye por los olvidos del mundo físico. Vales simplemente por ser.", mantra: "Mantra: 'Reconozco mi valor divino más allá de mis roles'." },
+            { titulo: "LA DIRECCIÓN INALTERABLE", mensaje: "Cuando el norte de la existencia está claro, los vientos cruzados de las circunstancias superficiales no logran desviar el rumbo de la navegación. Mantén el timón fijo.", mantra: "Mantra: 'Sostengo mi visión con una fe inquebrantable'." },
+
+            // --- BLOQUE 4: CICLOS, TRANSICIONES Y REINVENTARSE (76-100) ---
+            { titulo: "LA METAMORFOSIS", mensaje: "Los periodos de transición suelen ser incómodos porque implican habitar un espacio intermedio: donde lo viejo ya murió y lo nuevo aún no ha tomado forma. Confía.", mantra: "Mantra: 'Sostengo la incertidumbre con paciencia y gracia'." },
+            { titulo: "EL FINAL NECESARIO", mensaje: "Retener artificialmente las formas muertas de una etapa bloquea la renovación orgánica del campo energético. Permitir los finales es abrir paso a la vida.", mantra: "Mantra: 'Cierro este capítulo con amor, respeto y gratitud'." },
+            { titulo: "EL UMBRAL", mensaje: "Cruzar hacia una nueva línea de tiempo exige despojarse de los ropajes y las identidades de la etapa anterior. No se puede entrar al porvenir cargando el pasado.", mantra: "Mantra: 'Cruzo los portales de mi evolución con paso firme'." },
+            { titulo: "LO DESCONOCIDO", mensaje: "La ausencia de certezas visibles no es un peligro; es el estado de pura potencialidad donde el destino puede configurarse libre de las repeticiones del ayer.", mantra: "Mantra: 'Me amisto con el misterio y confío en el mañana'." },
+            { titulo: "LA RENDICIÓN DIVINA", mensaje: "Rendirse no es rendirse ante la derrota; es dejar de pelear contra el orden natural de los hechos. Cuando la fuerza humana agota sus recursos, opera la magia.", mantra: "Mantra: 'Me entrego al orden perfecto del universo'." },
+            { titulo: "EL AVE FÉNIX", mensaje: "La destrucción de las falsas identidades construidas por el ego permite el nacimiento del ser real. De las cenizas del viejo yo emerge una consciencia indestructible.", mantra: "Mantra: 'Renazco con mayor sabiduría, fuerza y poder'." },
+            { titulo: "LA RENOVACIÓN", mensaje: "El estancamiento físico y mental se combate movilizando la energía de los espacios habitados. Desprenderse de lo acumulado abre canales para que circule aire fresco.", mantra: "Mantra: 'Hago espacio físico para que entre la energía nueva'." },
+            { titulo: "EL DESVÍO PROTECTOR", mensaje: "Cuando los planes meticulosos fracasan o las puertas se cierran de par en par, la inteligencia universal está operando una redirección para evitar un sufrimiento inútil.", mantra: "Mantra: 'Acepto los cambios de planes como guías benévolas'." },
+            { titulo: "LA LEY DEL RITMO", mensaje: "Hay un tiempo para sembrar bajo tierra en silencio y un tiempo para florecer ante los ojos del mundo. Respetar la estación actual del ser evita la ansiedad vana.", mantra: "Mantra: 'Sincronizo mis deseos con los tiempos del cosmos'." },
+            { titulo: "EL DUELO SAGRADO", mensaje: "Las pérdidas requieren un proceso orgánico de asimilación. Permitir que la tristeza corra libremente limpia los canales emocionales y cicatriza el corazón.", mantra: "Mantra: 'Doy espacio a mi proceso y permito que mi alma sane'." },
+            { titulo: "EL SOSTÉN INVISIBLE", mensaje: "Así como la gravedad sostiene a los cuerpos celestes en sus órbitas, una red de inteligencia invisible sostiene la existencia humana en momentos de transición.", mantra: "Mantra: 'Estoy profundamente cobijado por las leyes de la vida'." },
+            { titulo: "EL VIAJE LIGERO", mensaje: "El ascenso a cimas evolutivas más altas exige soltar los lastres: culpas antiguas, rencores rancios y roles obsoletos. Viajar ligero acelera el tránsito.", mantra: "Mantra: 'Suelto los pesos del ayer y avanzo con ligereza'." },
+            { titulo: "EL MAPA NUEVO", mensaje: "Un nuevo nivel de consciencia no puede ser navegado con las reglas y herramientas del pasado. Es menester aprender un nuevo lenguaje de la realidad.", mantra: "Mantra: 'Abro mi mente a las nuevas estrategias que hoy requiero'." },
+            { titulo: "EL PRE-AMANECER", mensaje: "La hora previa a la salida del sol suele ser la más fría y oscura de la noche. La densidad del momento actual solo anuncia la inminente llegada de la claridad.", mantra: "Mantra: 'Mantengo mi antorcha encendida, la luz se avecina'." },
+            { titulo: "EL ARTE DE FLUIR", mensaje: "Nadar contra la corriente del destino agota la vitalidad. Ajustar las velas para aprovechar la dirección del viento actual conduce a puertos más prósperos.", mantra: "Mantra: 'Dejo de resistirme y acompaño el movement cósmico'." },
+            { titulo: "LA NUEVA VOCACIÓN", mensaje: "Los intereses y los enfoques cambian a medida que el alma madura. Sentir el llamado hacia nuevas disciplinas o quehaceres es la señal natural del crecimiento.", mantra: "Mantra: 'Abrazo mis nuevas pasiones con total naturalidad'." },
+            { titulo: "LA ACEPTACIÓN ACTIVA", mensaje: "Negar la realidad del momento presente inmoviliza la fuerza de cambio. Aceptar los hechos tal como son hoy constituye la plataforma firme para transformarlos mañana.", mantra: "Mantra: 'Asumo mi realidad actual y desde aquí construyo luz'." },
+            { titulo: "LA MADURACIÓN CRUCIAL", mensaje: "Abandonar las quejas pasivas y asumir la total autoría del destino propio desactiva el rol de víctima, devolviendo al espíritu su estatus de co-creador.", mantra: "Mantra: 'Dejo atrás los reclamos y reclamo mi total libertad'." },
+            { titulo: "LA GRIETA FÉRTIL", mensaje: "Las estructuras rígidas deben agrietarse para permitir que la luz entre o que la semilla brote. La fractura del viejo orden es el preludio del despertar.", mantra: "Mantra: 'Bendigo las grietas por donde se filtra mi nueva luz'." },
+            { titulo: "LAS SEÑALES", mensaje: "La inteligencia universal se comunica mediante patrones recurrentes en lo cotidiano. Permanecer atento a las repeticiones sutiles aclara las dudas del intelecto.", mantra: "Mantra: 'Mantengo mis sentidos sutiles abiertos a la guía'." },
+            { titulo: "EL SALTO DE FE", mensaje: "Llega un punto en la evolución donde el análisis intelectual es insuficiente. Desplegar las alas exige el coraje de despegar los pies de la zona segura.", mantra: "Mantra: 'Doy el paso adelante con absoluta confianza interna'." },
+            { titulo: "EL RETROSPECTIVO", mensaje: "Mirar el camino recorrido revela que los eventos más difíciles fueron los que forjaron la templanza actual. Todo ha obrado a favor del crecimiento del ser.", mantra: "Mantra: 'Honro mis batallas pasadas y celebro mi sabiduría'." },
+            { titulo: "LA ESTRELLA DE GUÍA", mensaje: "Incluso en medio de los nublados más densos de las crisis terrenales, la estrella del propósito esencial permanece intacta y brillando en lo alto. Síguela.", mantra: "Mantra: 'Mi brújula interior permanece alineada con la paz'." },
+            { titulo: "EL RETORNO A LA UNIDAD", mensaje: "El final de todo aprendizaje es recordar la naturaleza divina inherente. Descansar en esa verdad disuelve los miedos y unifica la experiencia humana.", mantra: "Mantra: 'Soy uno con la fuerza, el orden y la luz del cosmos'." },
+            { titulo: "EL CAMINANTE LIBRE", mensaje: "Habiendo integrado las lecciones de la noche y del día, el caminante avanza libre de ataduras. Su sola presencia pacífica ordena los campos por donde pasa.", mantra: "Mantra: 'Camino en paz, irradio luz y bendigo mi presente'." }
+        ];
+
+        const cartaElemento = document.getElementById('cartaElemento');
+        const txtTitulo = document.getElementById('txtTitulo');
+        const txtMensaje = document.getElementById('txtMensaje');
+        const txtMantra = document.getElementById('txtMantra');
+        let yaSalioCarta = false;
+
+        function seleccionarCartaAlAzar() {
+            const indiceAleatorio = Math.floor(Math.random() * mazo.length);
+            return mazo[indiceAleatorio];
+        }
+
+        function manejarClickCarta() {
+            if (yaSalioCarta) return;
+
+            const cartaElegida = seleccionarCartaAlAzar();
+            txtTitulo.innerText = cartaElegida.titulo;
+            txtMensaje.innerText = cartaElegida.mensaje;
+            txtMantra.innerText = cartaElegida.mantra;
+            txtMantra.style.display = "block";
+
+            cartaElemento.classList.add('volteada');
+            yaSalioCarta = true;
+        }
+
+        function nuevaTirada() {
+            cartaElemento.classList.remove('volteada');
+            yaSalioCarta = false;
+
+            setTimeout(() => {
+                txtTitulo.innerText = "--";
+                txtMensaje.innerText = "Selecciona una carta para recibir tu guía hoy.";
+                txtMantra.style.display = "none";
+            }, 300);
+        }
+    </script>
+</body>
+</html>
